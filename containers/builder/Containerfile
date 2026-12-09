@@ -133,6 +133,18 @@ RUN uv venv --clear /venv && \
     uv pip install "git+${JUMPSTARTER_REPO}@${JUMPSTARTER_VERSION}#subdirectory=python/packages/jumpstarter-all" && \
     rm -rf /tmp/requirements.txt
 
+# install syft. see https://github.com/anchore/syft#installation
+curl -sSfL https://get.anchore.io/syft | sudo sh -s -- -b /usr/local/bin
+
+#install grype. see https://github.com/anchore/grype#installation
+curl -sSfL https://get.anchore.io/grype | sudo sh -s -- -b /usr/local/bin
+
+# install cosign. see https://github.com/sigstore/cosign#installation
+RUN if [ "$ARCH" = "arm64" ]; then cosign_arch=arm64; else cosign_arch=amd64; fi; \
+    curl -fsSL "https://github.com/sigstore/cosign/releases/latest/download/cosign-linux-${cosign_arch}" \
+      -o /usr/local/bin/cosign && \
+    chmod +x /usr/local/bin/cosign
+    
 # clean up
 RUN dnf -y clean all --enablerepo='*' && \
     rm -rf /var/cache/dnf
