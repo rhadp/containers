@@ -123,7 +123,14 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uvx /bin/uvx
 
 # copy the caib tool
 COPY --from=ghcr.io/rhadp/tools:latest /opt/app-root/src/caib /usr/local/bin/caib
-RUN caib --version
+# copy the syft tool    
+COPY --from=ghcr.io/rhadp/tools:latest /usr/local/bin/syft /usr/local/bin/syft
+# copy the grype tool
+COPY --from=ghcr.io/rhadp/tools:latest /usr/local/bin/grype /usr/local/bin/grype
+# copy the cosign tool
+COPY --from=ghcr.io/rhadp/tools:latest /usr/local/bin/cosign /usr/local/bin/cosign
+# copy the gomplate tool
+COPY --from=ghcr.io/rhadp/tools:latest /usr/local/bin/gomplate /usr/local/bin/gomplate
 
 # install jumpstarter & other python dependencies
 COPY requirements.txt /tmp/requirements.txt
@@ -132,18 +139,6 @@ RUN uv venv --clear /venv && \
     uv pip install -r /tmp/requirements.txt && \
     uv pip install "git+${JUMPSTARTER_REPO}@${JUMPSTARTER_VERSION}#subdirectory=python/packages/jumpstarter-all" && \
     rm -rf /tmp/requirements.txt
-
-# install syft. see https://github.com/anchore/syft#installation
-RUN curl -sSfL https://get.anchore.io/syft | sh -s -- -b /usr/local/bin
-
-#install grype. see https://github.com/anchore/grype#installation
-RUN curl -sSfL https://get.anchore.io/grype | sh -s -- -b /usr/local/bin
-
-# install cosign. see https://github.com/sigstore/cosign#installation
-RUN if [ "$ARCH" = "arm64" ]; then cosign_arch=arm64; else cosign_arch=amd64; fi; \
-    curl -fsSL "https://github.com/sigstore/cosign/releases/latest/download/cosign-linux-${cosign_arch}" \
-      -o /usr/local/bin/cosign && \
-    chmod +x /usr/local/bin/cosign
     
 # clean up
 RUN dnf -y clean all --enablerepo='*' && \

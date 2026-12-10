@@ -2,10 +2,15 @@
 FROM registry.redhat.io/ubi10/go-toolset:latest as builder
 
 ARG TARGETARCH
-ENV CGO_ENABLED=0 GOARCH=${TARGETARCH}
+
+ENV CGO_ENABLED=0 \
+    GOARCH=${TARGETARCH} \
+    ARCH=${TARGETARCH:-arm64}
 
 ENV BUILDER_REPO=https://github.com/mickume/automotive-dev-operator \
     BUILDER_VERSION=main
+
+ENV GOMPLATE_VERSION=5.3.1
 
 # build the caib tool
 RUN git clone -b ${BUILDER_VERSION} ${BUILDER_REPO} && \
@@ -14,3 +19,23 @@ RUN git clone -b ${BUILDER_VERSION} ${BUILDER_REPO} && \
     chmod +x bin/caib && \
     cp bin/caib /opt/app-root/src/caib && \
     /opt/app-root/src/caib --version
+
+# install other tools without building them
+
+# install syft. see https://github.com/anchore/syft#installation
+RUN curl -sSfL https://get.anchore.io/syft | sh -s -- -b /usr/local/bin
+
+#install grype. see https://github.com/anchore/grype#installation
+RUN curl -sSfL https://get.anchore.io/grype | sh -s -- -b /usr/local/bin
+
+# install cosign. see https://github.com/sigstore/cosign#installation
+RUN if [ "$ARCH" = "arm64" ]; then cosign_arch=arm64; else cosign_arch=amd64; fi; \
+    curl -fsSL "https://github.com/sigstore/cosign/releases/latest/download/cosign-linux-${cosign_arch}" \
+      -o /usr/local/bin/cosign && \
+    chmod +x /usr/local/bin/cosign
+
+# install gomplate. see https://github.com/hairyhenderson/gomplate#installation
+RUN if [ "$ARCH" = "arm64" ]; then gomplate_arch=arm64; else gomplate_arch=amd64; fi; \
+    curl -fsSL "https://github.com/hairyhenderson/gomplate/releases/download/${GOMPLATE_VERSION}/gomplate_linux-${gomplate_arch}" \
+      -o /usr/local/bin/gomplate && \
+    chmod +x /usr/local/bin/gomplate
