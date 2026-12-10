@@ -67,13 +67,13 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uvx /bin/uvx
 # copy the caib tool
 COPY --from=ghcr.io/rhadp/tools:latest /opt/app-root/src/caib /usr/local/bin/caib
 # copy the syft tool    
-COPY --from=ghcr.io/rhadp/tools:latest /usr/local/bin/syft /usr/local/bin/syft
+COPY --from=ghcr.io/rhadp/tools:latest /opt/app-root/src/syft /usr/local/bin/syft
 # copy the grype tool
-COPY --from=ghcr.io/rhadp/tools:latest /usr/local/bin/grype /usr/local/bin/grype
+COPY --from=ghcr.io/rhadp/tools:latest /opt/app-root/src/grype /usr/local/bin/grype
 # copy the cosign tool
-COPY --from=ghcr.io/rhadp/tools:latest /usr/local/bin/cosign /usr/local/bin/cosign
+COPY --from=ghcr.io/rhadp/tools:latest /opt/app-root/src/cosign /usr/local/bin/cosign
 # copy the gomplate tool
-COPY --from=ghcr.io/rhadp/tools:latest /usr/local/bin/gomplate /usr/local/bin/gomplate
+COPY --from=ghcr.io/rhadp/tools:latest //opt/app-root/src/gomplate /usr/local/bin/gomplate
 
 # install jumpstarter & other python dependencies
 COPY requirements.txt /tmp/requirements.txt

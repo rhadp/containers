@@ -23,19 +23,21 @@ RUN git clone -b ${BUILDER_VERSION} ${BUILDER_REPO} && \
 # install other tools without building them
 
 # install syft. see https://github.com/anchore/syft#installation
-RUN curl -sSfL https://get.anchore.io/syft | sh -s -- -b /usr/local/bin
+RUN curl -sSfL https://get.anchore.io/syft | sh -s -- -b /opt/app-root/src
 
 #install grype. see https://github.com/anchore/grype#installation
-RUN curl -sSfL https://get.anchore.io/grype | sh -s -- -b /usr/local/bin
+RUN curl -sSfL https://get.anchore.io/grype | sh -s -- -b /opt/app-root/src
 
 # install cosign. see https://github.com/sigstore/cosign#installation
 RUN if [ "$ARCH" = "arm64" ]; then cosign_arch=arm64; else cosign_arch=amd64; fi; \
     curl -fsSL "https://github.com/sigstore/cosign/releases/latest/download/cosign-linux-${cosign_arch}" \
-      -o /usr/local/bin/cosign && \
-    chmod +x /usr/local/bin/cosign
+      -o /opt/app-root/src/cosign && \
+    chmod +x /opt/app-root/src/cosign
 
 # install gomplate. see https://github.com/hairyhenderson/gomplate#installation
 RUN if [ "$ARCH" = "arm64" ]; then gomplate_arch=arm64; else gomplate_arch=amd64; fi; \
-    curl -fsSL "https://github.com/hairyhenderson/gomplate/releases/download/${GOMPLATE_VERSION}/gomplate_linux-${gomplate_arch}" \
-      -o /usr/local/bin/gomplate && \
-    chmod +x /usr/local/bin/gomplate
+    curl -fsSL "https://github.com/hairyhenderson/gomplate/releases/download/v${GOMPLATE_VERSION}/gomplate_linux-${gomplate_arch}" \
+      -o /opt/app-root/src/gomplate && \
+    chmod +x /opt/app-root/src/gomplate
+
+RUN ls -la /opt/app-root/src
