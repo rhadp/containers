@@ -31,6 +31,7 @@ RUN dnf install -y --setopt=tsflags=nodocs \
     patch lsof redhat-rpm-config procps-ng \
     unzip wget bzip2 zip which rpm-build \
     openssl openssl-devel \
+    skopeo \
     python3.14 python3.14-devel python3-pip \
     git jq  yq
 
